@@ -1,0 +1,9 @@
+{
+  "appId": "com.pokiferrari.astucescraft",
+  "productName": "AstucesCraft",
+  "directories": { "output": "dist" },
+  "files": ["main.js", "www/**/*"],
+  "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "icons/icon.ico" },
+  "mac": { "target": [{ "target": "dmg", "arch": ["x64"] }] },
+  "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+}

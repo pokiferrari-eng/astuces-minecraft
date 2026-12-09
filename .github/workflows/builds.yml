@@ -1,0 +1,86 @@
+name: Builds
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy app for Pages
+        run: mkdir -p public && cp app/AstucesCraft.html public/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Install Capacitor
+        run: |
+          cd android-build
+          npm install
+      - name: Sync app
+        run: |
+          cd android-build
+          npx cap sync android
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Build debug APK
+        run: |
+          cd android-build/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstucesCraft-debug-apk
+          path: android-build/android/app/build/outputs/apk/debug/app-debug.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Install dependencies
+        run: |
+          cd electron-build
+          npm install
+      - name: Build EXE
+        run: |
+          cd electron-build
+          npm run build-win
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstucesCraft-windows-exe
+          path: electron-build/dist/*.exe
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Install dependencies
+        run: |
+          cd electron-build
+          npm install
+      - name: Build DMG
+        run: |
+          cd electron-build
+          npm run build-mac
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstucesCraft-mac-dmg
+          path: electron-build/dist/*.dmg

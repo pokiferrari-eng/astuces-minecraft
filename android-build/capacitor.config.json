@@ -1,0 +1,6 @@
+{
+  "appId": "com.pokiferrari.astucescraft",
+  "appName": "AstucesCraft",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

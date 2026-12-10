@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AstucesCraft — Astuces & Actus Minecraft</title>
+<style>
+:root{
+  --grass:#5aa02c; --grass-l:#7ac74f; --grass-d:#3c7a1e;
+  --dirt:#7a5230; --wood:#9c6b3c; --wood-d:#4a3218;
+  --panel:#fffdf5; --ink:#243318; --gold:#f5c542; --red:#e5484d;
+  --ice:#7fd8ff; --night:#141c14;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Verdana,Geneva,sans-serif;color:var(--ink);min-height:100vh;
+  background:linear-gradient(#7ec8ff 0%,#a8ddf5 45%,#c8ecd8 100%);
+}
+/* ---------- FOND PIXEL PAYSAGE ---------- */
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+#bg .sun{position:absolute;top:5%;right:7%;width:52px;height:52px;background:var(--gold);
+  box-shadow:0 0 0 10px rgba(245,197,66,.25),0 0 0 20px rgba(245,197,66,.12)}
+#bg .cloud{position:absolute;width:70px;height:18px;background:#fff;opacity:.85;
+  box-shadow:0 -12px 0 12px #fff,0 12px 0 6px #fff}
+#bg .c1{top:9%;animation:drift 70s linear infinite}
+#bg .c2{top:16%;transform:scale(1.5);animation:drift 95s linear infinite}
+#bg .c3{top:5%;transform:scale(.8);animation:drift 120s linear infinite}
+@keyframes drift{from{left:-140px}to{left:105vw}}
+#bg .mtn{position:absolute;bottom:60px;width:0;height:0;border-left:180px solid transparent;border-right:180px solid transparent}
+#bg .m1{left:-60px;border-bottom:150px solid #6e9b6e}
+#bg .m2{left:26%;border-bottom:190px solid #5d8a5d}
+#bg .m3{right:6%;border-bottom:170px solid #6e9b6e}
+#bg .grasstop{position:absolute;left:0;right:0;bottom:44px;height:16px;
+  background:repeating-linear-gradient(90deg,var(--grass) 0 16px,var(--grass-l) 16px 32px)}
+#bg .dirtband{position:absolute;left:0;right:0;bottom:0;height:44px;
+  background:repeating-linear-gradient(90deg,var(--dirt) 0 16px,#84592f 16px 32px)}
+/* ---------- STRUCTURE ---------- */
+header.top{position:relative;text-align:center;padding:18px 12px 6px}
+header.top h1{font-size:clamp(20px,4.5vw,38px);color:#fff;letter-spacing:2px;
+  text-shadow:3px 3px 0 #14400d,5px 5px 0 rgba(0,0,0,.25);
+  background:rgba(20,64,13,.55);display:inline-block;padding:10px 22px;border:4px solid #0f3309}
+header.top p{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.55);font-size:13px;margin-top:6px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 14px 70px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0;position:sticky;top:6px;z-index:30;
+  padding:6px;background:rgba(255,255,255,.4);border-radius:14px}
+nav.tabs button{font-family:inherit;font-weight:bold;font-size:14px;cursor:pointer;
+  padding:12px 18px;border:4px solid var(--wood-d);background:var(--wood);color:#fff;
+  box-shadow:0 5px 0 var(--wood-d);letter-spacing:.5px;border-radius:6px}
+nav.tabs button:hover{transform:translateY(-2px)}
+nav.tabs button.active{background:var(--grass);box-shadow:0 5px 0 #2b5d1e}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#search{flex:1;min-width:220px;font-family:inherit;font-size:16px;padding:13px 15px;
+  border:4px solid var(--wood-d);background:var(--panel);outline:none;border-radius:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.chips button{font-family:inherit;font-size:12px;font-weight:bold;cursor:pointer;
+  padding:8px 12px;border:3px solid var(--wood-d);background:var(--panel);color:var(--ink);
+  box-shadow:0 3px 0 var(--wood-d);border-radius:5px}
+.chips button.on{background:var(--gold)}
+.count{width:100%;text-align:center;font-size:13px;color:#2c4020;margin-bottom:10px}
+/* ---------- CARTES ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{position:relative;background:var(--panel);border:4px solid var(--wood-d);
+  box-shadow:0 6px 0 var(--wood-d);border-radius:8px;overflow:hidden;cursor:pointer;
+  transition:transform .12s}
+.card:hover{transform:translateY(-3px)}
+.card .thumb{width:100%;height:130px;display:block;image-rendering:pixelated}
+.card .inner{padding:12px 44px 12px 12px}
+.card h3{font-size:14px;color:var(--grass-d);line-height:1.35;margin-bottom:6px}
+.card .mini{font-size:12px;line-height:1.45;color:#3b5230;max-height:3.2em;overflow:hidden}
+.card .more{font-size:12px;font-weight:bold;color:#b8860b;margin-top:8px}
+.badge{display:inline-block;font-size:10px;font-weight:bold;padding:3px 8px;margin-left:6px;
+  vertical-align:middle;letter-spacing:1px;border-radius:4px}
+.b-new{background:var(--ice);color:#063a52;border:2px solid #2a94c0}
+.b-cat{background:var(--grass-l);color:#12300a;border:2px solid var(--grass-d)}
+.b-star{background:#fff3c0;color:#6a4a00;border:2px solid var(--gold)}
+.star{position:absolute;top:8px;right:8px;width:36px;height:36px;cursor:pointer;z-index:5;
+  background:none;border:none;font-size:20px;filter:grayscale(1);opacity:.35;line-height:1}
+.star.on{filter:none;opacity:1}
+/* ---------- MODALE DÉTAIL ---------- */
+#overlay{position:fixed;inset:0;background:rgba(10,20,8,.78);z-index:100;display:none;
+  align-items:center;justify-content:center;padding:14px}
+#overlay.open{display:flex}
+#modal{background:var(--panel);border:5px solid var(--wood-d);border-radius:10px;
+  max-width:720px;width:100%;max-height:92vh;overflow:auto;position:relative;padding:18px}
+#modal .mtop{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#modal canvas{width:280px;height:140px;image-rendering:pixelated;border:4px solid var(--wood-d);border-radius:6px;flex:0 0 auto}
+#modal h2{font-size:19px;color:var(--grass-d);flex:1;min-width:200px}
+#modal h4{margin:14px 0 8px;color:#8a6a1e;font-size:14px;letter-spacing:1px}
+#modal ol{margin:0 0 10px 20px;font-size:14px;line-height:1.6}
+#modal p.det{font-size:14px;line-height:1.6}
+#modal .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{font-family:inherit;font-weight:bold;font-size:14px;cursor:pointer;letter-spacing:.5px;
+  padding:12px 18px;border:4px solid #2b5d1e;background:var(--grass);color:#fff;
+  box-shadow:0 5px 0 #2b5d1e;border-radius:6px;text-decoration:none;display:inline-block}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #2b5d1e}
+.btn.gold{background:var(--gold);color:#3a2a00;border-color:#8a6a1e;box-shadow:0 5px 0 #8a6a1e}
+.btn.red{background:var(--red);border-color:#8a1f22;box-shadow:0 5px 0 #8a1f22}
+.btn.dark{background:#333;border-color:#111;box-shadow:0 5px 0 #111}
+.close{position:absolute;top:8px;right:10px;font-size:26px;background:none;border:none;cursor:pointer;color:#666}
+/* ---------- ACTUS ---------- */
+.news{background:var(--panel);border:4px solid #2a94c0;box-shadow:0 6px 0 #2a94c0;
+  border-radius:8px;padding:16px;margin-bottom:16px}
+.news.warn{border-color:var(--red);box-shadow:0 6px 0 var(--red);background:#fff3f0}
+.news .date{font-size:11px;color:#5c7a8a;letter-spacing:1px;margin-bottom:6px}
+.news h3{color:#0b5d80;font-size:17px;margin-bottom:8px}
+.news.warn h3{color:var(--red)}
+.news ul{margin:8px 0 0 18px;font-size:14px;line-height:1.6}
+/* ---------- FORMULAIRE / DIVERS ---------- */
+.formbox{background:var(--panel);border:4px solid var(--wood-d);box-shadow:0 6px 0 var(--wood-d);
+  border-radius:8px;padding:18px;margin-bottom:20px}
+.formbox h2{font-size:16px;color:var(--grass-d);margin-bottom:12px}
+.formbox input[type=text],.formbox select,.formbox textarea{width:100%;font-family:inherit;
+  font-size:14px;padding:10px;margin-bottom:10px;border:3px solid var(--wood-d);background:#fff;outline:none;border-radius:6px}
+.formbox textarea{min-height:90px;resize:vertical}
+.msg{font-size:13px;font-weight:bold;margin-left:10px;color:var(--grass-d)}
+.empty{text-align:center;color:#2c4020;padding:40px 10px;font-size:15px;grid-column:1/-1}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.vcard{background:var(--panel);border:4px solid var(--wood-d);box-shadow:0 5px 0 var(--wood-d);
+  border-radius:8px;padding:14px;text-align:center}
+.vcard h3{font-size:14px;color:#8a1f22;margin-bottom:8px}
+.vcard p{font-size:12px;color:#3b5230;margin-bottom:10px}
+footer{position:fixed;bottom:0;left:0;right:0;z-index:40;background:var(--dirt);
+  border-top:5px solid var(--dirt);color:#ffe9c9;font-size:11px;text-align:center;padding:9px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="bg">
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="mtn m1"></div><div class="mtn m2"></div><div class="mtn m3"></div>
+  <div class="grasstop"></div><div class="dirtband"></div>
+</div>
+
+<header class="top">
+  <h1>⛏️ ASTUCESCRAFT</h1>
+  <p id="subtitle">astuces détaillées + actus de décembre 2026</p>
+</header>
+
+<div class="wrap">
+  <nav class="tabs">
+    <button data-tab="astuces" class="active">💎 Astuces</button>
+    <button data-tab="actus">📰 Actus</button>
+    <button data-tab="videos">🎬 Vidéos</button>
+    <button data-tab="favoris">⭐ Favoris</button>
+    <button data-tab="perso">✏️ Mes astuces</button>
+  </nav>
+  <div id="view"></div>
+</div>
+
+<div id="overlay"><div id="modal"></div></div>
+
+<footer>
+  Application <b>non officielle</b>. Non approuvée par Mojang ou Microsoft, et sans lien avec eux.<br>
+  Favoris & astuces perso : sauvegardés sur cet appareil · AstucesCraft v2.0
+</footer>
+
+<script src="js/gen.js"></script>
+<script src="js/data-survie.js"></script>
+<script src="js/data-minage.js"></script>
+<script src="js/data-combat.js"></script>
+<script src="js/data-freeze.js"></script>
+<script src="js/data-farms.js"></script>
+<script src="js/data-redstone.js"></script>
+<script src="js/data-nether.js"></script>
+<script src="js/data-base.js"></script>
+<script src="js/data-pepites.js"></script>
+<script src="js/data-bonus.js"></script>
+<script src="js/data-pieges.js"></script>
+<script src="js/news.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
